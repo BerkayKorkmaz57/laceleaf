@@ -104,10 +104,10 @@ async function openUrl(url) {
 function showFileAccessHelp() {
   showMessage(
     t('Allow access to local files'),
-    t('To open PDFs from your computer, turn on “Allow access to file URLs” for Laceleaf, then reload this tab. Or choose the file below.'),
+    t('Chrome keeps local files closed to extensions until you allow it. Click “Open extension settings”, switch on “Allow access to file URLs”, then open the PDF again. This is needed only once.'),
     [
-      { label: t('Open extension settings'), onClick: () => chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` }) },
-      { label: t('Choose file'), primary: true, onClick: () => $('fileInput').click() },
+      { label: t('Choose file'), onClick: () => $('fileInput').click() },
+      { label: t('Open extension settings'), primary: true, onClick: () => chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` }) },
     ],
   );
 }

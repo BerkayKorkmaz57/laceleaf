@@ -32,6 +32,8 @@ async function init() {
   $('setPaper').addEventListener('change', (e) => setSettings({ paper: e.target.value }));
 
   const fileOk = await chrome.extension.isAllowedFileSchemeAccess();
+  $('fileBanner').hidden = fileOk;
+  $('btnFileAccess').addEventListener('click', () => chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` }));
   $('fileAccess').innerHTML = '';
   $('fileAccess').append(fileOk
     ? t('Local files: allowed ✓')

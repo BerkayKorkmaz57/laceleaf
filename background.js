@@ -63,9 +63,13 @@ async function buildMenus() {
   });
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   sync();
   buildMenus();
+  // First install: show the Library, which explains the one switch needed for local PDFs.
+  if (reason === 'install' && !(await chrome.extension.isAllowedFileSchemeAccess())) {
+    chrome.tabs.create({ url: chrome.runtime.getURL('library.html') });
+  }
 });
 chrome.runtime.onStartup.addListener(() => {
   sync();
@@ -120,11 +124,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
-// Local files (file://) aren't covered by network rules. This only fires if
-// "Allow access to file URLs" is enabled for the extension.
+// Local files (file://) aren't covered by network rules. Without "Allow access to file URLs"
+// we can't read them, so leave them to Chrome's own viewer instead of a dead end.
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
   const url = changeInfo.url;
   if (!url || !url.startsWith('file://') || !/\.pdf$/i.test(url.split(/[?#]/)[0])) return;
+  if (!(await chrome.extension.isAllowedFileSchemeAccess())) return;
   const { autoOpen } = await getSettings();
   if (!autoOpen) return;
   if ((fileBypass.get(url.split('#')[0]) || 0) > Date.now()) return;
