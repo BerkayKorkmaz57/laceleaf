@@ -1,9 +1,11 @@
 # Laceleaf 3.5 — PDF reader & bookmarks (Chrome extension)
 
-A calm PDF book reader for Chrome. Bookmarks work like real ones (one per page, 18 colors, with notes), plus a highlighter and a few things that make long reading more comfortable.
+A calm PDF book reader for Chrome. **[Get it on the Chrome Web Store](https://chromewebstore.google.com/detail/acapemejoaclohhjodkfglpbfgncjgdk)**
+
+Bookmarks work like real ones (one per page, 18 colors, with notes), plus a highlighter and a few things that make long reading more comfortable.
 
 ## Install
-**Chrome Web Store:** search for *Laceleaf* in the Chrome Web Store.
+**Chrome Web Store:** [Install Laceleaf](https://chromewebstore.google.com/detail/acapemejoaclohhjodkfglpbfgncjgdk)
 
 **From source:**
 1. Clone or download this repository.
