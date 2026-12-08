@@ -85,12 +85,18 @@ class LaceleafEditor {
   async resolveCustomEditor(document, panel) {
     const webview = panel.webview;
     webview.options = { enableScripts: true, localResourceRoots: [this.media] };
+    panel.iconPath = vscode.Uri.joinPath(this.context.extensionUri, 'media', 'icons', 'tab.svg');
+    panel.iconPath = vscode.Uri.joinPath(this.media, 'icons', 'icon32.png');
     webview.html = this.html(webview);
     this.panels.add(panel);
     const cfg = vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration(LALE_SETTING)) webview.postMessage({ type: 'config', laleAuto: laleAuto() });
     });
-    panel.onDidDispose(() => { this.panels.delete(panel); cfg.dispose(); });
+    panel.onDidDispose(() => {
+      this.panels.delete(panel);
+      cfg.dispose();
+      if (this.zen) { this.zen = false; vscode.commands.executeCommand('workbench.action.exitZenMode'); }
+    });
 
     webview.onDidReceiveMessage(async (msg) => {
       try {
@@ -115,6 +121,19 @@ class LaceleafEditor {
             for (const k of msg.keys || []) delete this.data[k];
             this.scheduleWrite();
             this.broadcast(panel, { type: 'storage.changed', removed: msg.keys || [] });
+            break;
+          }
+          case 'focus': {
+            // Focus mode = VS Code's Zen Mode (full screen, no side bars), toggled with the reader.
+            if (msg.on && !this.zen) {
+              this.zen = true;
+              await vscode.commands.executeCommand('workbench.action.toggleZenMode');
+              // Zen Mode centers the editor in a narrow column by default; a page reads better full width.
+              if (vscode.workspace.getConfiguration('zenMode').get('centerLayout', true)) {
+                await vscode.commands.executeCommand('workbench.action.toggleCenteredLayout');
+              }
+            }
+            else if (!msg.on && this.zen) { this.zen = false; await vscode.commands.executeCommand('workbench.action.exitZenMode'); }
             break;
           }
           case 'lale.write': {

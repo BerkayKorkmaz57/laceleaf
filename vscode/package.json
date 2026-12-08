@@ -91,6 +91,21 @@
           "markdownDescription": "%config.saveNextToPdf%"
         }
       }
-    }
+    },
+    "languages": [
+      {
+        "id": "laceleaf-lale",
+        "aliases": [
+          "Laceleaf bookmarks"
+        ],
+        "extensions": [
+          ".lale"
+        ],
+        "icon": {
+          "light": "./media/icons/tab.svg",
+          "dark": "./media/icons/tab.svg"
+        }
+      }
+    ]
   }
 }

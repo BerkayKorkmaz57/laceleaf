@@ -21,5 +21,6 @@ for (const f of ['read.html', 'viewer.js', 'viewer.css', 'store.js', 'i18n.js', 
 }
 copyFileSync(join(here, 'vscode-shim.js'), join(out, 'media', 'vscode-shim.js'));
 copyFileSync(join(root, 'icons', 'icon32.png'), join(out, 'media', 'icons', 'icon32.png'));
+copyFileSync(join(root, 'icons', 'icon.svg'), join(out, 'media', 'icons', 'tab.svg'));
 cpSync(join(root, 'lib'), join(out, 'media', 'lib'), { recursive: true });
 console.log('built', out);

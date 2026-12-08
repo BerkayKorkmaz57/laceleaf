@@ -1854,11 +1854,14 @@ function setFocus(on) {
   if (on) {
     $('ffClock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     updateProgress();
-    document.documentElement.requestFullscreen?.().catch(() => {});
+    // In VS Code the host switches to Zen Mode instead; a webview can't go full screen itself.
+    if (host?.setFocus) host.setFocus(true);
+    else document.documentElement.requestFullscreen?.().catch(() => {});
     let seen = false;
     try { seen = localStorage.getItem('pdfbm.focusHint') === '1'; localStorage.setItem('pdfbm.focusHint', '1'); } catch {}
     if (!seen) toast(t('Move to the top for the toolbar. F or Esc leaves focus mode.'));
-  } else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } else if (host?.setFocus) host.setFocus(false);
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   container.focus({ preventScroll: true });
 }
 

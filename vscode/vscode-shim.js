@@ -119,6 +119,7 @@
       if (pendingFile) { const f = pendingFile; pendingFile = null; fn(...f); }
       else vscode.postMessage({ type: 'ready' });
     },
+    setFocus(on) { vscode.postMessage({ type: 'focus', on }); },
     laleAuto: () => laleAuto,
     writeLale(bytes) { vscode.postMessage({ type: 'lale.write', data: bytes }); },
     async save(blob, name) {
