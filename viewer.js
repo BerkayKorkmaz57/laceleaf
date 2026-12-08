@@ -2411,6 +2411,8 @@ function mergeLale(d, takePosition) {
   const nb = state.rec.bookmarks.length;
   const nh = state.rec.highlights.length;
   const incoming = normalizeRecord({ bookmarks: d.bookmarks, highlights: d.highlights });
+  for (const h of incoming.highlights) if (!Object.hasOwn(HL_COLORS, h.color)) h.color = 'yellow';
+  incoming.bookmarks.forEach((x) => { x.id ||= crypto.randomUUID(); });
   mergeBookmarks(state.rec.bookmarks, incoming.bookmarks);
   mergeHighlights(state.rec.highlights, incoming.highlights);
   if (takePosition && d.lastPage > 0 && d.lastPage <= state.pdf.numPages) state.rec.lastPage = d.lastPage;

@@ -112,7 +112,10 @@ class LaceleafEditor {
             break;
           }
           case 'storage.set': {
-            Object.assign(this.data, msg.items);
+            for (const [k, v] of Object.entries(msg.items || {})) {
+              if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+              this.data[k] = v;
+            }
             this.scheduleWrite();
             this.broadcast(panel, { type: 'storage.changed', items: msg.items });
             break;
@@ -143,7 +146,8 @@ class LaceleafEditor {
           }
           case 'save': {
             const dir = vscode.Uri.joinPath(document.uri, '..');
-            const target = await vscode.window.showSaveDialog({ defaultUri: vscode.Uri.joinPath(dir, msg.name) });
+            const safeName = path.basename(String(msg.name || 'document')).replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').slice(0, 200) || 'document';
+            const target = await vscode.window.showSaveDialog({ defaultUri: vscode.Uri.joinPath(dir, safeName) });
             if (!target) return;
             await vscode.workspace.fs.writeFile(target, new Uint8Array(msg.data));
             const open = vscode.l10n.t('Open');

@@ -48,7 +48,7 @@ export function normalizeRecord(rec) {
   const seen = new Set();
   rec.bookmarks = (rec.bookmarks || [])
     .filter((b) => b && Number.isFinite(b.page) && !seen.has(b.page) && seen.add(b.page))
-    .map((b) => ({ id: b.id, page: b.page, color: BM_COLORS[b.color] ? b.color : 'red', label: b.label || `Page ${b.page}`, note: b.note || '', created: b.created || Date.now() }))
+    .map((b) => ({ id: b.id, page: b.page, color: Object.hasOwn(BM_COLORS, b.color) ? b.color : 'red', label: b.label || `Page ${b.page}`, note: b.note || '', created: b.created || Date.now() }))
     .sort((a, b) => a.page - b.page);
   rec.highlights = Array.isArray(rec.highlights) ? rec.highlights : [];
   rec.stats = rec.stats || {};
