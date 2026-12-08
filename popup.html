@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icons/icon32.png" width="20" height="20" alt="">
+    <h1>Laceleaf</h1>
+    <span class="grow"></span>
+    <button id="openLibrary" class="link" title="Manage, export and import bookmarks">Library ↗</button>
+  </header>
+
+  <label class="row">
+    <span>Open PDFs with</span>
+    <select id="reader">
+      <option value="ours">Laceleaf</option>
+      <option value="other">Scholar Reader / Chrome viewer</option>
+    </select>
+  </label>
+
+  <section id="thisTab" class="card" hidden>
+    <div class="card-head">
+      <strong>This tab</strong>
+      <span id="tabWhere" class="muted"></span>
+    </div>
+    <div id="tabTitle" class="tab-title"></div>
+    <form id="quickForm" class="quick">
+      <input id="qPage" type="number" min="1" placeholder="Page" required title="Page you're on">
+      <input id="qLabel" type="text" placeholder="Label (optional)">
+      <button type="submit" class="primary">Bookmark</button>
+    </form>
+    <p class="hint muted">Scholar Reader and Chrome’s viewer don’t share the page number with other extensions, so type it in. These bookmarks also show up when you open this PDF in Laceleaf.</p>
+    <div class="actions">
+      <button id="openHere">Open in Laceleaf</button>
+    </div>
+    <ul id="tabBms" class="bms"></ul>
+  </section>
+
+  <div class="actions">
+    <button id="openLocal">Open local file…</button>
+  </div>
+
+  <div class="row">
+    <input id="search" type="search" placeholder="Search titles, bookmarks, notes, highlights">
+    <select id="sort" title="Sort">
+      <option value="recent">Recent</option>
+      <option value="alpha">A–Z</option>
+      <option value="count">Most bookmarks</option>
+      <option value="progress">Progress</option>
+    </select>
+  </div>
+  <ul id="docs"></ul>
+  <p id="empty" class="empty" hidden></p>
+
+  <footer class="muted">
+    In the viewer: click the tab beside a page or press <kbd>B</kbd> to bookmark · <kbd>H</kbd> highlighter · <kbd>?</kbd> all shortcuts
+  </footer>
+</body>
+</html>

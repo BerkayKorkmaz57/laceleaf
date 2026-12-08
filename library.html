@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Laceleaf — Library</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="library.css">
+  <script type="module" src="library.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" width="32" height="32" alt="">
+    <h1>Laceleaf</h1>
+    <span class="grow"></span>
+    <button id="btnOpen" class="primary">Open a PDF…</button>
+  </header>
+
+  <main>
+    <section class="panel settings">
+      <h2>Settings</h2>
+      <label>Open PDFs with
+        <select id="setReader">
+          <option value="ours">Laceleaf</option>
+          <option value="other">Google Scholar PDF Reader / Chrome’s viewer</option>
+        </select>
+      </label>
+      <p class="help">Chrome lets only one extension take over PDFs. If you use Google Scholar PDF Reader, choose it here. You can still open any PDF in Laceleaf from the popup, the right-click menu, or the ⋯ menu in the viewer, and bookmark PDFs open in Scholar from the popup.</p>
+      <label>Default zoom
+        <select id="setZoom">
+          <option value="page-width">Fit width</option>
+          <option value="page-fit">Fit page</option>
+          <option value="1">100%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+        </select>
+      </label>
+      <label>Language
+        <select id="setLang">
+          <option value="auto">Same as Chrome</option>
+          <option value="en" data-no-i18n>English</option>
+          <option value="tr" data-no-i18n>Türkçe</option>
+        </select>
+      </label>
+      <label>Background
+        <select id="setBg"></select>
+      </label>
+      <label>Paper
+        <select id="setPaper"></select>
+      </label>
+      <p class="help" id="fileAccess"></p>
+
+      <h2>Backup</h2>
+      <div class="btns">
+        <button id="btnExport">Export all (JSON)</button>
+        <button id="btnImport">Import…</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="help" id="importMsg"></p>
+      <p class="help" id="usage"></p>
+      <button id="btnClear" class="danger">Delete everything…</button>
+
+      <h2>About the maker</h2>
+      <div class="about">
+        <p>Made by <strong data-no-i18n>Berkay Korkmaz</strong>, a software engineer from Turkey.</p>
+        <p class="muted">I work on systems programming and security.</p>
+        <p class="muted">Open to remote work.</p>
+        <p class="muted">Feedback and suggestions are welcome: <a class="mail" href="mailto:noscoutnopivotyt@gmail.com" data-no-i18n>noscoutnopivotyt@gmail.com</a></p>
+        <p class="links">
+          <a href="https://github.com/BerkayKorkmaz57" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/berkay-korkmaz-66a2562a1" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="panel docs">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search titles, bookmarks, notes, highlights">
+        <select id="sort">
+          <option value="recent">Recently read</option>
+          <option value="alpha">Title A–Z</option>
+          <option value="count">Most bookmarks</option>
+          <option value="progress">Progress</option>
+        </select>
+      </div>
+      <div id="stats" class="help"></div>
+      <div id="list"></div>
+      <p id="empty" class="empty" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+Copyright (c) 2026 Berkay Korkmaz. All rights reserved.
+
+The source code in this repository is published for viewing only.
+No permission is granted to copy, modify, distribute, sublicense or publish
+this software or any part of it, including publishing it or a derivative
+of it on the Chrome Web Store or any other extension store, without prior
+written permission from the copyright holder.
+
+Third-party code in lib/ is licensed under its own terms:
+PDF.js (Apache-2.0, see lib/LICENSE-pdfjs) and pdf-lib (MIT, see lib/pdf-lib-LICENSE.md).

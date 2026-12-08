@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Laceleaf</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="lib/text_layer.css">
+  <link rel="stylesheet" href="viewer.css">
+  <script type="module" src="viewer.js"></script>
+</head>
+<body data-bg="mist" data-paper="white">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M15 4l5 5-9 9H6v-5z"/><path d="M4 21h8"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10v17l-5-4-5 4z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8 9h8M8 13h5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+      <symbol id="i-appearance" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+      <symbol id="i-rew" viewBox="0 0 24 24"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></symbol>
+      <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M13 6l6 6-6 6M5 6l6 6-6 6"/></symbol>
+      <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    </defs>
+  </svg>
+
+  <header id="toolbar">
+    <div class="group">
+      <button id="btnSidebar" class="ib" title="Sidebar (S)"><svg><use href="#i-menu"/></svg></button>
+      <button id="btnBack" class="ib accent" title="Back to where you were (Alt+←)" hidden><svg><use href="#i-back"/></svg></button>
+      <div class="titlebox">
+        <span id="docTitle" class="title"></span>
+        <span id="timeLeft" class="subtitle"></span>
+      </div>
+    </div>
+    <div class="group center">
+      <button id="btnPrev" class="ib" title="Previous page (←)"><svg><use href="#i-left"/></svg></button>
+      <input id="pageInput" type="text" inputmode="numeric" value="–" aria-label="Page number">
+      <span id="pageCount" class="muted">/ –</span>
+      <button id="btnNext" class="ib" title="Next page (→)"><svg><use href="#i-right"/></svg></button>
+      <span class="sep"></span>
+      <button id="btnZoomOut" class="ib" title="Zoom out (Ctrl −)"><svg><use href="#i-minus"/></svg></button>
+      <select id="zoomSelect" title="Zoom">
+        <option value="page-width">Fit width</option>
+        <option value="page-fit">Fit page</option>
+        <option value="0.5">50%</option>
+        <option value="0.75">75%</option>
+        <option value="1">100%</option>
+        <option value="1.25">125%</option>
+        <option value="1.5">150%</option>
+        <option value="2">200%</option>
+        <option value="3">300%</option>
+        <option value="custom" id="zoomCustom" hidden></option>
+      </select>
+      <button id="btnZoomIn" class="ib" title="Zoom in (Ctrl +)"><svg><use href="#i-plus"/></svg></button>
+      <button id="btnBookView" class="ib" title="Book view: two pages side by side (V)"><svg><use href="#i-book"/></svg></button>
+    </div>
+    <div class="group right">
+      <div class="pen-wrap">
+        <button id="btnPen" class="ib" title="Highlighter (H): select text to highlight it"><svg><use href="#i-pen"/></svg><span id="penSwatch" class="swatch"></span></button>
+        <div id="penColors" class="pop-colors" hidden></div>
+      </div>
+      <button id="btnBookmark" class="ib" title="Bookmark this page (B)"><svg><use href="#i-bookmark"/></svg></button>
+      <button id="btnFind" class="ib" title="Find (Ctrl+F)"><svg><use href="#i-search"/></svg></button>
+      <button id="btnAppearance" class="ib" title="Background and paper"><svg><use href="#i-appearance"/></svg></button>
+      <button id="btnMenu" class="ib" title="More"><svg><use href="#i-more"/></svg></button>
+      <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+    </div>
+  </header>
+  <div id="readProgress"><i></i></div>
+
+  <div id="menu" class="menu" hidden>
+    <button data-cmd="speed">Speed reading <kbd>W</kbd></button>
+    <button data-cmd="bookView" id="menuBookView">Book view <kbd>V</kbd></button>
+    <button data-cmd="cover" id="menuCover">Cover page on its own</button>
+    <button data-cmd="focus">Focus mode <kbd>F</kbd></button>
+    <button data-cmd="rotateCw">Rotate <kbd>R</kbd></button>
+    <hr>
+    <button data-cmd="open">Open a PDF…</button>
+    <button data-cmd="print">Print… <kbd>Ctrl+P</kbd></button>
+    <button data-cmd="exportNotes">Export highlights and notes</button>
+    <button data-cmd="pdfWithHl">Download PDF with highlights</button>
+    <button data-cmd="external" id="menuExternal">Open in Google Scholar Reader / Chrome viewer</button>
+    <hr>
+    <button data-cmd="library">Library and backups</button>
+    <button data-cmd="help">Keyboard shortcuts <kbd>?</kbd></button>
+  </div>
+
+  <div id="appearPop" class="popover appear" hidden>
+    <div class="menu-label">Background</div>
+    <div class="swatches" id="bgSwatches"></div>
+    <div class="menu-label">Paper</div>
+    <div class="swatches" id="paperSwatches"></div>
+  </div>
+
+  <div id="ctxMenu" class="menu ctx" hidden></div>
+
+  <div id="selBar" class="selbar" hidden>
+    <div class="dots" id="selColors"></div>
+    <span class="vsep"></span>
+    <button id="selNote" class="ib sm" title="Highlight and add a note"><svg><use href="#i-note"/></svg></button>
+    <button id="selCopy" class="ib sm" title="Copy"><svg><use href="#i-copy"/></svg></button>
+  </div>
+
+  <div id="hlMini" class="mini" hidden>
+    <button id="hlMiniRemove"><svg><use href="#i-trash"/></svg>Remove highlight</button>
+  </div>
+
+  <div id="hlPop" class="popover" hidden>
+    <div class="pop-row">
+      <div class="dots" id="hlColors"></div>
+      <span class="grow"></span>
+      <button id="hlCopy" class="ib sm" title="Copy text"><svg><use href="#i-copy"/></svg></button>
+      <button id="hlDelete" class="ib sm danger" title="Remove highlight"><svg><use href="#i-trash"/></svg></button>
+    </div>
+    <blockquote id="hlQuote"></blockquote>
+    <textarea id="hlNote" rows="3" placeholder="Add a note…" maxlength="5000"></textarea>
+  </div>
+
+  <div id="bmPop" class="popover" hidden>
+    <div class="pop-title">Page <span id="bmPopPage"></span></div>
+    <input id="bmLabel" type="text" placeholder="Bookmark name" maxlength="200">
+    <div class="dots wrap" id="bmColors"></div>
+    <textarea id="bmNote" rows="3" placeholder="Add a note…" maxlength="5000"></textarea>
+    <div class="pop-row">
+      <button id="bmRemove" class="danger">Remove bookmark</button>
+      <span class="grow"></span>
+      <button id="bmDone" class="primary">Done</button>
+    </div>
+  </div>
+
+  <div id="findbar" class="findbar" hidden>
+    <input id="findInput" type="text" placeholder="Find in document" spellcheck="false">
+    <span id="findCount" class="muted"></span>
+    <button id="findPrev" class="ib sm" title="Previous (Shift+Enter)"><svg><use href="#i-left"/></svg></button>
+    <button id="findNext" class="ib sm" title="Next (Enter)"><svg><use href="#i-right"/></svg></button>
+    <label title="Match case"><input type="checkbox" id="findCase">Aa</label>
+    <label title="Whole words"><input type="checkbox" id="findWord">Word</label>
+    <label title="Match accents (ş ≠ s)"><input type="checkbox" id="findDiac">ş≠s</label>
+    <button id="findClose" class="ib sm" title="Close (Esc)"><svg><use href="#i-x"/></svg></button>
+  </div>
+
+  <main id="layout">
+    <aside id="sidebar">
+      <nav class="tabs">
+        <button data-tab="bookmarks" class="active">Bookmarks</button>
+        <button data-tab="highlights">Highlights</button>
+        <button data-tab="thumbs">Pages</button>
+        <button data-tab="outline">Contents</button>
+      </nav>
+      <section id="tab-bookmarks" class="tab-panel">
+        <div id="bmList"></div>
+        <div id="bmEmpty" class="empty">
+          <div class="empty-ribbon"></div>
+          <p>Click the faint tab beside a page, press <kbd>B</kbd>, or right-click a page to bookmark it.</p>
+        </div>
+      </section>
+      <section id="tab-highlights" class="tab-panel" hidden>
+        <div id="hlList"></div>
+        <div id="hlEmpty" class="empty">
+          <p>Select text to highlight it. Turn on the highlighter (<kbd>H</kbd>) to highlight as you select.</p>
+        </div>
+      </section>
+      <section id="tab-thumbs" class="tab-panel" hidden>
+        <div id="thumbs"></div>
+      </section>
+      <section id="tab-outline" class="tab-panel" hidden>
+        <ul id="outline"></ul>
+        <p id="outlineEmpty" class="empty" hidden>This PDF has no table of contents.</p>
+      </section>
+    </aside>
+
+    <div id="viewerContainer" tabindex="0">
+      <div id="viewer"></div>
+      <div id="message" class="message" hidden></div>
+      <div id="dropzone" class="dropzone" hidden>
+        <div class="drop-inner">
+          <div class="drop-icon"><svg><use href="#i-book"/></svg></div>
+          <p id="dropText">Drop a PDF here, or</p>
+          <button id="btnPick" class="primary">Choose a file</button>
+          <div id="recent"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="rail" title="Your bookmarks across the whole PDF"><div id="railPos"></div></div>
+  </main>
+
+  <div id="focusFooter" hidden>
+    <span id="ffPage"></span>
+    <span id="ffClock"></span>
+    <span id="ffLeft"></span>
+  </div>
+
+  <div id="speed" class="speed" hidden>
+    <div class="speed-card">
+      <div class="speed-top">
+        <span id="spWhere" class="muted"></span>
+        <span class="grow"></span>
+        <button id="spClose" class="ib sm" title="Close (Esc)"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div class="speed-stage">
+        <div class="tick top"></div>
+        <div class="speed-word" id="spWord"><span class="pre"></span><span class="orp"></span><span class="post"></span></div>
+        <div class="tick bottom"></div>
+      </div>
+      <div class="speed-bar"><i id="spProg"></i></div>
+      <div class="speed-ctrl">
+        <button id="spBack" class="ib sm" title="Back a sentence (←)"><svg><use href="#i-rew"/></svg></button>
+        <button id="spPlay" class="ib" title="Play / pause (Space)"><svg><use href="#i-play"/></svg></button>
+        <button id="spFwd" class="ib sm" title="Next sentence (→)"><svg><use href="#i-fwd"/></svg></button>
+        <span class="grow"></span>
+        <button id="spSlower" class="ib sm" title="Slower (↓)"><svg><use href="#i-minus"/></svg></button>
+        <span id="spWpm" class="wpm">300 wpm</span>
+        <button id="spFaster" class="ib sm" title="Faster (↑)"><svg><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="speed-hint muted">Space play/pause · ← → sentence · ↑ ↓ speed · Esc back to the page</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden>
+    <span id="toastText"></span>
+    <span id="toastActions"></span>
+  </div>
+
+  <div id="progress" class="overlay" hidden>
+    <div class="overlay-box">
+      <div id="progressText">Preparing…</div>
+      <progress id="progressBar" max="1" value="0"></progress>
+      <button id="progressCancel">Cancel</button>
+    </div>
+  </div>
+
+  <div id="dialog" class="overlay" hidden>
+    <div class="overlay-box dialog">
+      <h2 id="dialogTitle"></h2>
+      <p id="dialogText" class="muted"></p>
+      <div id="dialogActions" class="dialog-actions"></div>
+    </div>
+  </div>
+
+  <div id="help" class="overlay" hidden>
+    <div class="overlay-box help">
+      <h2>Keyboard shortcuts</h2>
+      <table>
+        <tr><td><kbd>B</kbd></td><td>Bookmark this page (press again to edit it)</td></tr>
+        <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Previous / next bookmark</td></tr>
+        <tr><td><kbd>H</kbd></td><td>Highlighter on/off (highlights the selection if text is selected)</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next page (or spread in book view)</td></tr>
+        <tr><td><kbd>V</kbd></td><td>Book view</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Focus mode</td></tr>
+        <tr><td><kbd>W</kbd></td><td>Speed reading (from the selection or the current page)</td></tr>
+        <tr><td><kbd>G</kbd></td><td>Go to page</td></tr>
+        <tr><td><kbd>S</kbd></td><td>Sidebar</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Rotate</td></tr>
+        <tr><td><kbd>Ctrl F</kbd></td><td>Find</td></tr>
+        <tr><td><kbd>Ctrl +</kbd> <kbd>Ctrl −</kbd> <kbd>Ctrl 0</kbd></td><td>Zoom in / out / fit width</td></tr>
+        <tr><td><kbd>Alt ←</kbd></td><td>Back after following a link</td></tr>
+      </table>
+      <button id="helpClose" class="primary">Close</button>
+    </div>
+  </div>
+
+  <div id="printContainer"></div>
+</body>
+</html>

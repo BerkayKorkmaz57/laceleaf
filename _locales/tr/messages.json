@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Laceleaf – PDF Okuyucu ve Ayraçlar"
+  },
+  "extDesc": {
+    "message": "PDF'leriniz üzerinde daha fazla kontrol. Aramaya daha az, okumaya daha çok zaman."
+  },
+  "cmdPopup": {
+    "message": "Laceleaf penceresini aç"
+  }
+}

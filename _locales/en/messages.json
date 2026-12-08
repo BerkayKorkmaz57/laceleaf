@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Laceleaf – PDF Reader & Bookmarks"
+  },
+  "extDesc": {
+    "message": "More control over your PDFs. Less time searching, more time reading."
+  },
+  "cmdPopup": {
+    "message": "Open the Laceleaf popup"
+  }
+}
