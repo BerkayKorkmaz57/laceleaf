@@ -1,0 +1,6 @@
+{
+  "displayName": "Laceleaf – PDF Reader & Bookmarks",
+  "description": "More control over your PDFs. Less time searching, more time reading.",
+  "cmd.open": "Open with Laceleaf",
+  "config.saveNextToPdf": "Also save bookmarks, highlights and notes in a `.lale` file next to each PDF (`book.pdf` → `book.lale`), so they travel with the file. A `.lale` file next to a PDF is always read when it opens."
+}

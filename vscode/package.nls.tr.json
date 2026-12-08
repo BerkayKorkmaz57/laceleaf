@@ -1,0 +1,6 @@
+{
+  "displayName": "Laceleaf – PDF Okuyucu ve Ayraçlar",
+  "description": "PDF'leriniz üzerinde daha fazla kontrol. Aramaya daha az, okumaya daha çok zaman.",
+  "cmd.open": "Laceleaf ile aç",
+  "config.saveNextToPdf": "Ayraçları, vurguları ve notları her PDF'in yanındaki bir `.lale` dosyasına da kaydet (`kitap.pdf` → `kitap.lale`); böylece dosyayla birlikte taşınırlar. PDF'in yanındaki bir `.lale` dosyası açılışta her zaman okunur."
+}

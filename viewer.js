@@ -5,8 +5,13 @@ import {
   mergeBookmarks, mergeHighlights, normalizeRecord, fmtDuration, BM_COLORS, HL_COLORS, BACKGROUNDS, PAPERS,
   notesMarkdown, safeFileName,
 } from './store.js';
+import { encodeLale, decodeLale, laleId } from './lale.js';
+
+// Set when the reader runs inside another app (the VS Code extension); absent in Chrome.
+const host = globalThis.laceleafHost || null;
 
 GlobalWorkerOptions.workerSrc = chrome.runtime.getURL('lib/pdf.worker.min.mjs');
+if (host?.workerPort) GlobalWorkerOptions.workerPort = await host.workerPort();
 
 const PDF_OPTS = {
   cMapUrl: chrome.runtime.getURL('lib/cmaps/'),
@@ -42,7 +47,7 @@ const state = {
 
 async function init() {
   translatePage();
-  if (window.top !== window) {
+  if (window.top !== window && !host) {
     showMessage(t('Open in a tab'), t('For safety, this viewer only runs as a top-level page.'), []);
     return;
   }
@@ -52,6 +57,11 @@ async function init() {
   state.coverAlone = state.settings.coverAlone !== false;
   setPenColorUI();
   bindUI();
+  if (host) {
+    document.body.classList.add('hosted');
+    host.onFile(openData);
+    return;
+  }
   const params = parseParams();
   if (params.file) await openUrl(params.file);
   else showDropzone(params.local ? t('Choose “{name}” again to continue reading, or drop it here.', { name: params.local }) : null);
@@ -112,6 +122,22 @@ function showFileAccessHelp() {
   );
 }
 
+// A file handed over by the host app, as bytes.
+async function openData(data, name, path, lale) {
+  state.fileName = safeName(name || 'document.pdf');
+  document.title = state.fileName;
+  showMessage(t('Opening…'), name, []);
+  try {
+    const pdf = await getDocument({ ...PDF_OPTS, data }).promise;
+    await loadPdf(pdf, { localName: name, lale });
+    if (path) $('docTitle').title = path;
+  } catch (e) {
+    console.error(e);
+    showMessage(e?.name === 'PasswordException' ? t('This PDF is password-protected') : t('Couldn’t open this PDF'),
+      e?.name === 'PasswordException' ? '' : String(e?.message || e), []);
+  }
+}
+
 async function openFile(file) {
   if (!file) return;
   state.fileName = safeName(file.name || 'document.pdf');
@@ -136,7 +162,7 @@ async function openFile(file) {
   }
 }
 
-async function loadPdf(pdf, { url, localName }) {
+async function loadPdf(pdf, { url, localName, lale }) {
   teardown();
   state.pdf = pdf;
   state.fp = await resolveDocId(pdf.fingerprints[0], pdf.numPages);
@@ -160,6 +186,15 @@ async function loadPdf(pdf, { url, localName }) {
       mergeHighlights(state.rec.highlights, viaUrl.highlights);
       if (!existing && viaUrl.lastPage) state.rec.lastPage = viaUrl.lastPage;
       await deleteDoc(urlId(url));
+    }
+  }
+  // A .lale file next to the PDF (from the host app): take in what's new since we last read it.
+  let laleNote = null;
+  if (lale) {
+    const res = await decodeLale(lale);
+    if (res.ok && res.id !== state.rec.laleSeen && laleMatches(res.data)) {
+      laleNote = mergeLale(res.data, !existing);
+      state.rec.laleSeen = res.id;
     }
   }
   save();
@@ -196,6 +231,7 @@ async function loadPdf(pdf, { url, localName }) {
   loadOutline();
   loadRealSizes();
   container.focus({ preventScroll: true });
+  if (laleNote) toast(laleNote);
 }
 
 function teardown() {
@@ -2172,6 +2208,7 @@ const PRINT_HUGE = 600; // pages
 // ---- Export -------------------------------------------------------------
 
 function saveBlob(blob, name) {
+  if (host?.save) { host.save(blob, name); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -2342,7 +2379,7 @@ function showProgress(text, value) {
 function hideProgress() { $('progress').hidden = true; }
 
 async function download() {
-  if (!state.pdf) return;
+  if (!state.pdf || host) return; // in an app the PDF is already a file on disk
   closeAllPopups();
   const data = await state.pdf.getData();
   const url = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }));
@@ -2360,11 +2397,78 @@ function openExternal(url = state.url) {
   chrome.runtime.sendMessage({ type: 'openExternal', url: `${url.split('#')[0]}#page=${state.current}` });
 }
 
+/* ================= .lale bookmark files ================= */
+
+function laleMatches(d) {
+  return d.fingerprint === state.pdf?.fingerprints?.[0] && (!d.numPages || d.numPages === state.pdf.numPages);
+}
+
+// Adds bookmarks and highlights from a .lale file; returns a short message for the user.
+function mergeLale(d, takePosition) {
+  const nb = state.rec.bookmarks.length;
+  const nh = state.rec.highlights.length;
+  const incoming = normalizeRecord({ bookmarks: d.bookmarks, highlights: d.highlights });
+  mergeBookmarks(state.rec.bookmarks, incoming.bookmarks);
+  mergeHighlights(state.rec.highlights, incoming.highlights);
+  if (takePosition && d.lastPage > 0 && d.lastPage <= state.pdf.numPages) state.rec.lastPage = d.lastPage;
+  const b = state.rec.bookmarks.length - nb;
+  const h = state.rec.highlights.length - nh;
+  if (!b && !h) return null;
+  if (!h) return t('Added {b} bookmarks from the .lale file', { b });
+  if (!b) return t('Added {h} highlights from the .lale file', { h });
+  return t('Added {b} bookmarks and {h} highlights from the .lale file', { b, h });
+}
+
+async function saveLaleFile() {
+  closeAllPopups();
+  if (!state.rec) return;
+  flushSave();
+  const bytes = await encodeLale(state.rec, state.pdf.fingerprints[0]);
+  saveBlob(new Blob([bytes], { type: 'application/octet-stream' }), `${safeFileName(state.rec.title.replace(/\.pdf$/i, ''))}.lale`);
+}
+
+async function loadLaleFile(file) {
+  if (!file || !state.rec) return;
+  const res = await decodeLale(new Uint8Array(await file.arrayBuffer()));
+  if (!res.ok) {
+    toast(res.reason === 'newer' ? t('This .lale file is from a newer Laceleaf. Update Laceleaf to open it.')
+      : res.reason === 'damaged' ? t('This .lale file is damaged.') : t('This isn’t a Laceleaf .lale file.'));
+    return;
+  }
+  if (!laleMatches(res.data)) { toast(t('This .lale file belongs to another PDF: {title}', { title: res.data.title || '?' })); return; }
+  const msg = mergeLale(res.data, false);
+  state.rec.laleSeen = res.id;
+  flushSave();
+  refreshBookmarkUI();
+  state.pages.forEach((_, i) => renderHighlights(i));
+  renderHlList();
+  toast(msg || t('Nothing new in this .lale file'));
+}
+
+// With the host's "save next to the PDF" setting on, keep book.lale up to date.
+let laleTimer = null;
+let laleLast = null;
+function queueLaleWrite() {
+  if (!host?.laleAuto?.() || !state.rec || !state.pdf) return;
+  // Don't leave a file next to every PDF that was merely opened.
+  if (!state.rec.bookmarks.length && !state.rec.highlights.length && state.rec.laleSeen == null) return;
+  clearTimeout(laleTimer);
+  laleTimer = setTimeout(async () => {
+    const bytes = await encodeLale(state.rec, state.pdf.fingerprints[0]);
+    const id = laleId(bytes);
+    if (id === laleLast) return;
+    laleLast = id;
+    state.rec.laleSeen = id;
+    host.writeLale(bytes);
+  }, 800);
+}
+
 /* ================= Persistence ================= */
 
 let saveFailed = false;
 function save() {
   if (!state.fp || !state.rec) return;
+  queueLaleWrite();
   putDoc(state.fp, state.rec).then(() => {
     if (saveFailed) { saveFailed = false; toast(t('Saving works again')); }
   }).catch((e) => {
@@ -2658,6 +2762,8 @@ function bindUI() {
     print: () => printAsk(),
     exportNotes: () => exportNotes(),
     pdfWithHl: () => downloadWithHighlights(),
+    laleSave: () => saveLaleFile(),
+    laleLoad: () => { closeAllPopups(); $('laleInput').click(); },
     help: () => { $('help').hidden = false; },
   };
   $('menu').addEventListener('click', (e) => {
@@ -2714,6 +2820,7 @@ function bindUI() {
   // Files
   $('btnPick').addEventListener('click', () => $('fileInput').click());
   $('fileInput').addEventListener('change', (e) => { openFile(e.target.files[0]); e.target.value = ''; });
+  $('laleInput').addEventListener('change', (e) => { loadLaleFile(e.target.files[0]); e.target.value = ''; });
   const dz = $('dropzone');
   document.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('over'); });
   document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) dz.classList.remove('over'); });
@@ -2764,7 +2871,7 @@ function onKey(e) {
     else if (k === '-') { e.preventDefault(); zoomStep(-1); }
     else if (k === '0') { e.preventDefault(); setZoom('page-width'); }
     else if (k === 'f') { e.preventDefault(); openFind(); }
-    else if (k === 'p') { e.preventDefault(); printAsk(); }
+    else if (k === 'p') { if (!host) { e.preventDefault(); printAsk(); } }
     else if (k === 's') { e.preventDefault(); download(); }
     else if (k === 'g') { e.preventDefault(); findStep(e.shiftKey ? -1 : 1); }
     else if (k === 'z' && !typing) { e.preventDefault(); const u = state.undo.pop(); if (u) { u(); toast(t('Undone')); } }

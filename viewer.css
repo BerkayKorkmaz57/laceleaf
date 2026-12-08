@@ -389,3 +389,6 @@ body.chrome-dark .mini button { color: #e08a82; }
 .overlay-box.dialog h2 { margin: 0; font-size: 15px; font-weight: 500; }
 .overlay-box.dialog p { margin: 0; line-height: 1.5; }
 .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+
+/* Inside another app (VS Code): no printing, tabs or Chrome-only viewers. */
+body.hosted [data-cmd="print"], body.hosted [data-cmd="external"], body.hosted [data-cmd="open"], body.hosted [data-cmd="library"] { display: none; }

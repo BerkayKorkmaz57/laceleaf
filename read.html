@@ -77,6 +77,7 @@
       <button id="btnAppearance" class="ib" title="Background and paper"><svg><use href="#i-appearance"/></svg></button>
       <button id="btnMenu" class="ib" title="More"><svg><use href="#i-more"/></svg></button>
       <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+      <input id="laleInput" type="file" accept=".lale" hidden>
     </div>
   </header>
   <div id="readProgress"><i></i></div>
@@ -92,6 +93,8 @@
     <button data-cmd="print">Print… <kbd>Ctrl+P</kbd></button>
     <button data-cmd="exportNotes">Export highlights and notes</button>
     <button data-cmd="pdfWithHl">Download PDF with highlights</button>
+    <button data-cmd="laleSave">Save bookmarks file (.lale)</button>
+    <button data-cmd="laleLoad">Load bookmarks file (.lale)…</button>
     <button data-cmd="external" id="menuExternal">Open in Google Scholar Reader / Chrome viewer</button>
     <hr>
     <button data-cmd="library">Library and backups</button>

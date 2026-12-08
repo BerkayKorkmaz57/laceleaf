@@ -1,0 +1,96 @@
+{
+  "name": "laceleaf",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.1.0",
+  "publisher": "berkaykorkmaz",
+  "author": {
+    "name": "Berkay Korkmaz",
+    "email": "noscoutnopivotyt@gmail.com"
+  },
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "icon": "icon.png",
+  "homepage": "https://github.com/BerkayKorkmaz57/laceleaf",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BerkayKorkmaz57/laceleaf.git"
+  },
+  "bugs": {
+    "email": "noscoutnopivotyt@gmail.com"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "pdf",
+    "pdf viewer",
+    "pdf reader",
+    "bookmarks",
+    "highlight",
+    "annotations",
+    "reading"
+  ],
+  "galleryBanner": {
+    "color": "#1f5c45",
+    "theme": "dark"
+  },
+  "main": "./extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [],
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "laceleaf.pdf",
+        "displayName": "Laceleaf",
+        "selector": [
+          {
+            "filenamePattern": "*.pdf"
+          },
+          {
+            "filenamePattern": "*.PDF"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "laceleaf.openWith",
+        "title": "%cmd.open%",
+        "category": "Laceleaf"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "laceleaf.openWith",
+          "when": "resourceExtname =~ /^\\.pdf$/i",
+          "group": "navigation@20"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Laceleaf",
+      "properties": {
+        "laceleaf.saveNextToPdf": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%config.saveNextToPdf%"
+        }
+      }
+    }
+  }
+}
